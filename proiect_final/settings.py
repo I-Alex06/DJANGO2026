@@ -66,6 +66,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                'videostore.ctx_processors.date_firma'
             ],
         },
     },
@@ -127,17 +128,23 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = "static/"
+# STATIC_URL = "static/"
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+# MAILERS = {
+#     "default": {
+#         "BACKEND": "django.core.mail.backends.console.EmailBackend",
+#     },
+# }
 
 
 from django.contrib.messages import constants as message_constants
@@ -151,4 +158,21 @@ MESSAGE_TAGS = {
     message_constants.SUCCESS: 'success',
     message_constants.WARNING: 'warning',
     message_constants.ERROR: 'fail',
+}
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587 
+EMAIL_USE_TLS = True 
+EMAIL_HOST_USER = 'alex.videostore@gmail.com'
+EMAIL_HOST_PASSWORD = 'wdrgknmimbkjbgur'
+DEFAULT_FROM_EMAIL = 'Da-Boss <alex.videostore@gmail.com>'
+
+DATE_FIRMA={
+    'nume': 'Videostore',
+    'an_infintare': '2026',
+    'telefon': '+40712345678',
+    'adresa': 'BLVD Iuliu Maniu, Nr. 123, Bucuresti, Romania',
+    'email': 'alex.videostore@gmail.com',
+    'program': 'L-V: 09:00-17:00'
 }

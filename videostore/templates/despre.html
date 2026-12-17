@@ -1,0 +1,26 @@
+{% extends "baza.html" %}
+{% load static %}
+
+{% block title %}Despre noi - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<h1>Despre {{ firma.nume }}</h1>
+
+<section id="obiectiv" class="sectiune-card">
+    <h2>Obiectivul noastru</h2>
+    <p>Facem tot posibilul pentru a va putea oferii cele mai noi jocuri si DLC-uri atat in format fizic cat si electronic</p>
+    <figure class="media-box">
+        <img src="{% static 'imagini/despre_magazin.jpg' %}" alt="Magazinul fizic {{ firma.nume }}">
+        <figcaption>Magazinul fizic principal ({{ firma.adresa }}).</figcaption>
+    </figure>
+</section>
+
+<section id="echipa" class="sectiune-card">
+    <h2>Echipa</h2>
+    <p>CEO - NUME_FICTIV1</p>
+    <p>CFO - NUME_FICTIV2</p>
+    <p>Tech Lead - NUME_FICTIV3</p>
+    <p>QA Lead - NUME_FICTIV4</p>
+    <p>Support Lead - NUME_FICTIV5</p>
+</section>
+{% endblock %}

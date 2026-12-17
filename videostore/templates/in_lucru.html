@@ -1,0 +1,13 @@
+{% extends "baza.html" %}
+
+{% block title %}In lucru - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<section class="sectiune-card in-lucru">
+    <h1>In lucru</h1>
+    <p>
+        Pagina <strong>{{ nume_pagina|default:"aceasta" }}</strong> este momentan in curs de dezvoltare.
+    </p>
+    <p><a class="btn-inapoi" href="{% url 'index' %}">Inapoi la pagina principala</a></p>
+</section>
+{% endblock %}

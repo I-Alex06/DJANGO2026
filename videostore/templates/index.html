@@ -1,0 +1,32 @@
+{% extends "baza.html" %}
+{% load static %}
+
+{% block title %}Acasa - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<section id="prezentare" class="sectiune-card">
+    <h1>Bine ai venit la {{ firma.nume }}!</h1>
+    <p>{{ descriere_proiect }}</p>
+    <p>Descoperă cele mai noi titluri pentru PC, PlayStation 5, Xbox Series X|S si Nintendo Switch, editii de colectie si DLC-uri.</p>
+    <figure class="media-box">
+        <img src="{% static 'imagini/jocuri_raft.jpg' %}" alt="Colectie de jocuri video {{ firma.nume }}">
+        <figcaption>Catalogul nostru include atat licente digitale cu livrare instant, cat si editii fizice.</figcaption>
+    </figure>
+</section>
+
+<section id="promotii" class="sectiune-card">
+    <h2>Promotii curente</h2>
+    <p>In fiecare weekend oferim reduceri pe genuri (RPG, Action, Strategie) si pachete speciale Joc + DLC.</p>
+    <ul>
+        <li>Reduceri de pana la 40% la titlurile indie selectate.</li>
+        <li>Transport gratuit pentru editiile fizice de peste 250 RON.</li>
+        <li>Bonus de precomanda pentru lansarile din aceasta luna.</li>
+    </ul>
+</section>
+
+<section id="orar" class="sectiune-card">
+    <h2>Orar si livrare</h2>
+    <p><strong>Program magazin fizic si suport:</strong> {{ firma.program }}</p>
+    <p>Codurile digitale se livreaza automat 24/7 imediat dupa confirmarea comenzii, iar comenzile fizice pleaca prin curier rapid in 24 de ore.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <title>{% block title %}{{ firma.nume }}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/nav.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <a href="{% url 'index' %}">{{ firma.nume }}</a>
+            </div>
+            <nav aria-label="Meniu principal">
+                {% url 'index' as acasa %}
+                {% url 'despre' as pagina_despre %}
+                <ul class="meniu">
+                    <li class="are-submeniu">
+                        <a href="{{ acasa }}">Acasa</a>
+                        <ul class="submeniu">
+                            <li><a href="{{ acasa }}#prezentare">Prezentare</a></li>
+                            <li><a href="{{ acasa }}#promotii">Promotii curente</a></li>
+                            <li><a href="{{ acasa }}#orar">Orar si Livrare</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="are-submeniu">
+                        <a href="{{ pagina_despre }}">Despre noi</a>
+                        <ul class="submeniu">
+                            <li><a href="{{ pagina_despre }}#obiectiv">Obiectivul nostru</a></li>
+                            <li><a href="{{ pagina_despre }}#echipa">Echipa noastra</a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="{% url 'locatii' %}">Locatii magazin</a></li>
+
+                    <li class="are-submeniu">
+                        <a href="{% url 'produse' %}">Produse</a>
+                        <ul class="submeniu">
+                            <li><a href="{% url 'produse' %}">Catalog jocuri</a></li>
+                            <li><a href="{% url 'evenimente' %}">Evenimente promotionale</a></li>
+                            <li><a href="{% url 'cos_virtual' %}">Cos virtual</a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+
+
+                    <li class="are-submeniu">
+                        <a href="{% url 'info' %}">Sistem</a>
+                        <ul class="submeniu">
+                            <li><a href="{% url 'info' %}">Informatii server</a></li>
+                            <li><a href="{% url 'log' %}">Istoric (Log)</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>{{ firma.nume }}</h3>
+                <p>Infintat in {{ firma.an_infintare }}</p>
+                <p>Sediu principal: {{ firma.adresa }}</p>
+            </div>
+            <div class="footer-col">
+                <h3>Contact si Program</h3>
+                <p>Telefon: {{ firma.telefon }}</p>
+                <p>Email: {{ firma.email }}</p>
+                <p>Program: {{ firma.program }}</p>
+            </div>
+            <div class="footer-col">
+                <h3>Informatii sesiune</h3>
+                <p>IP-ul tau: <strong>{{ request.IP }}</strong></p>
+                <p class="copyright">&copy; {{ firma.an_infintare }}–{{ an_curent }} {{ firma.nume }}. Toate drepturile rezervate.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

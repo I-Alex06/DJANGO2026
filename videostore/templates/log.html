@@ -1,0 +1,57 @@
+{% extends "baza.html" %}
+
+{% block title %}Istoric - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<section class="sectiune-card">
+    <h1>Accesari</h1>
+    <ul>
+        {% for accesare in accesari_ultimele %}
+            <li>{{ accesare }}</li>
+        {% empty %}
+            <li>Nu exista accesari de afisat.</li>
+        {% endfor %}
+    </ul>
+
+    {% if accesari_iduri %}
+        <h2>Accesari după ID</h2>
+        <ul>
+            {% for accesare in accesari_iduri %}
+                <li>{{ accesare }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if param_accesari == "detalii" %}
+        <h2>Detalii</h2>
+        <ul>
+            {% for item in detalii_accesari %}
+                <li>{{ item.id }} , {{ item.data }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if param_accesari == "nr" %}
+        <h3>Nr accesari: {{ nr_total_accesari }}</h3>
+    {% endif %}
+
+    <h2>Parametri</h2>
+    <p>Nr parametri: {{ lista_parametri|length }}</p>
+    {% if lista_parametri %}
+        <p>
+            {% for item in lista_parametri %}
+                {{ item.0 }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    {% if erori %}
+        <h2>Erori</h2>
+        <ul class="lista-erori">
+            {% for eroare in erori %}
+                <li>{{ eroare }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}

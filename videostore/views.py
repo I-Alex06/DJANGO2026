@@ -1,7 +1,9 @@
 from django.http import HttpResponse
 import datetime as dt
 import re
-
+from django.core.mail import send_mail
+from django.shortcuts import render
+from django.template.loader import render_to_string
 
 LUNI = (
     "Ianuarie",
@@ -48,6 +50,15 @@ def formateaza_data_romana(moment, format):
         format,
     )
 
+def trimite_email():
+    send_mail(
+        subject='Salutare!',
+        message='Salut. Ce mai faci?',
+        html_message='<h1>Salut</h1><p>Ce mai faci?</p>',
+        from_email='alex.videostore@gmail.com',
+        recipient_list=['alex.videostore@gmail.com'],
+        fail_silently=False,
+    )
 
 class Accesare:
 
@@ -78,126 +89,156 @@ class Accesare:
         return f"Id: {self.id}, IP: {self.ip_client}, string_url: {self.string_url()}, pagina: {self.pagina()}, calculeaza_data: {self.calculeaza_data()}, lista_parametri: {self.lista_parametri()}"
 
 
+accesari = []
 def creeaza_accesare(request):
-    return Accesare(
+    acc=Accesare(
         ip_client=request.IP,
         url=request.get_full_path(),
         parametri=request.GET.dict(),
     )
+    accesari.append(acc)
+    print(acc)
+    return acc
 
-accesari = []
+
+def emails(request):
+    trimite_email()
+    return HttpResponse("Email trimis cu succes!")
 
 def index(request):
-    accesare = creeaza_accesare(request)
-    accesari.append(accesare)
-    print(accesare)
-    return HttpResponse("Un magazin web care vinde jocuri video in format digital si fizic.")
+    creeaza_accesare(request)
+    return render(
+        request,
+        "index.html",
+        {
+            "descriere_proiect": "Un magazin web care vinde jocuri video in format digital si fizic."
+        },
+    )
+
+
+def despre(request):
+    creeaza_accesare(request)
+    return render(request, "despre.html")
+
+
 
 
 def info(request):
     accesare = creeaza_accesare(request)
-    accesari.append(accesare)
-    print(accesare)
     tip = request.GET.get("data", "")
-    return HttpResponse(
-		f"""<!DOCTYPE html>
-<html>
-<head>
-    <title>Informații despre server</title>
-</head>
-<body>
-    <h1>Informații despre server</h1>
-    <h2>Data și ora:</h2>
-    <p>{accesare.calculeaza_data(tip=tip)}</p>
-</body>
-</html>"""
-	)
+    return render(
+        request,
+        "info.html",
+        {
+            "data_formatata": accesare.calculeaza_data(tip=tip),
+        },
+    )
     
     
 def log(request):
     accesare_originala = creeaza_accesare(request)
-    accesari.append(accesare_originala)
-    print(accesare_originala)
-    
     erori = []
-        
+    status_code = 200
 
     valoare_ultimele = request.GET.get("ultimele")
-
+    accesari_ultimele = []
     if valoare_ultimele is None:
-        accesari_afisate = accesari
+        accesari_ultimele = list(accesari)
     else:
         try:
             ultimele = int(valoare_ultimele)
+            if ultimele < 0:
+                erori.append("Eroare: ultimele nu este pozitiv")
+                status_code = 400
+            else:
+                nr_accesari = len(accesari)
+                if ultimele > nr_accesari:
+                    accesari_ultimele = list(accesari)
+                    erori.append(f"Exista doar {nr_accesari} accesari fata de {ultimele} accesari cerute")
+                else:
+                    accesari_ultimele = accesari[-ultimele:] if ultimele else []
         except ValueError:
-            return HttpResponse(
-                "Eroare: ultimele nu este o valoare numerica intreaga",
-                status=400,
-            )
+            erori.append("Eroare: ultimele nu este o valoare numerica intreaga")
+            status_code = 400
 
-        if ultimele < 0:
-            return HttpResponse(
-                "Eroare: ultimele nu este pozitiv",
-                status=400,
-            )
-
-        nr_accesari = len(accesari)
-
-        if ultimele > nr_accesari:
-            accesari_afisate = accesari
-            erori.append( f"Exista doar {nr_accesari} accesari fata de {ultimele} accesari cerute")
-        else:
-            accesari_afisate = accesari[-ultimele:] if ultimele else []
-    html = "<h1>Accesari</h1><ul>"
-    for accesare in accesari_afisate:
-            html += f"<li>{accesare}</li>"
-    html += "</ul>"
-    accesari_afisate = []
-    
+    accesari_iduri = []
     iduri = request.GET.getlist("iduri")
     if iduri:
         try:
             iduri_cerute = [int(id_accesare) for valoare in iduri for id_accesare in valoare.split(",") if id_accesare.strip()]
+            dubluri = request.GET.get("dubluri", "false").lower() == "true"
+            if not dubluri:
+                iduri_cerute = list(dict.fromkeys(iduri_cerute))
+
+            accesari_dupa_id = {acc.id: acc for acc in accesari}
+            accesari_iduri = [accesari_dupa_id[id_acc] for id_acc in iduri_cerute if id_acc in accesari_dupa_id]
         except ValueError:
-            return HttpResponse(
-                "Eroare: iduri nu sunt numere intregi",
-                status=400,
-            )
+            erori.append("Eroare: iduri nu sunt numere intregi")
+            status_code = 400
 
-        dubluri = request.GET.get("dubluri", "false").lower() == "true"
-        if not dubluri:
-            iduri_cerute = list(dict.fromkeys(iduri_cerute))
 
-        accesari_dupa_id = {accesare.id: accesare for accesare in accesari}
-        accesari_afisate = [accesari_dupa_id[id_accesare] for id_accesare in iduri_cerute if id_accesare in accesari_dupa_id]
-    
-    if accesari_afisate:
-        html += "<h2>Accesari dupa id</h2><ul>"
-        for accesare in accesari_afisate:
-            html += f"<li>{accesare}</li>"
-        html += "</ul>"
-    
     param_accesari = request.GET.get("accesari")
+    detalii_accesari = []
     if param_accesari == "detalii":
-        html += "<h2>Detalii</h2><ul>"
-        for accesare in accesari:
-            html += "<li>"+str(accesare.id)+" , "+accesare.calculeaza_data()+"</li>"
-    if param_accesari=="nr":
-        html += f"<h3>Nr accesari: {len(accesari)}</h3>"
+        detalii_accesari = [{"id": acc.id, "data": acc.calculeaza_data()} for acc in accesari]
 
-    l_param=accesare_originala.lista_parametri()
-    html += "<h2>Parametri</h2>"
-    html+= "<p>Nr param "+str(len(l_param))+"</p><p>"
-    for item in l_param:
-        html+= str(item[0])+" , "
-    html += "</p>"
-    
+    lista_parametri = accesare_originala.lista_parametri()
 
-    
+    context = {
+        "accesari_ultimele": accesari_ultimele,
+        "accesari_iduri": accesari_iduri,
+        "param_accesari": param_accesari,
+        "detalii_accesari": detalii_accesari,
+        "nr_total_accesari": len(accesari),
+        "lista_parametri": lista_parametri,
+        "erori": erori,
+    }
+    return render(request, "log.html", context, status=status_code)
 
-    if len(erori) > 0:
-        html += "<h2>Erori</h2><ul>"
-        for eroare in erori:
-            html += f"<p>{eroare}</p>"
+def produse(request):
+    creeaza_accesare(request)
+    return render(request, "in_lucru.html", {"nume_pagina": "Produse"})
 
-    return HttpResponse(f"<!DOCTYPE html><html><body>{html}</body></html>")
+
+def contact(request):
+    creeaza_accesare(request)
+    return render(request, "in_lucru.html", {"nume_pagina": "Contact"})
+
+
+def cos_virtual(request):
+    creeaza_accesare(request)
+    return render(request, "in_lucru.html", {"nume_pagina": "Cos Virtual"})
+
+
+def evenimente(request):
+    creeaza_accesare(request)
+    return render(request, "in_lucru.html", {"nume_pagina": "Evenimente"})
+
+
+def locatii(request):
+    creeaza_accesare(request)
+    return render(request, "in_lucru.html", {"nume_pagina": "Locatii Magazin"})
+
+# def pdf(request):
+#     pass
+
+from weasyprint import HTML
+
+def pdf(request):
+    response = HttpResponse(content_type='application/pdf')
+    try:
+        cod_html=render_to_string("template.html",
+                {
+                    "nr_factura": 12345,
+                    "nume_client": "Alex",
+                })
+        html = HTML(string=cod_html)
+        print(cod_html)
+        html.write_pdf("temp.pdf")
+        pdf=html.write_pdf()
+        # print(pdf)
+        response.write(pdf)
+    except Exception as e:
+        print(f"Eroare: {e}")
+    return response
+
