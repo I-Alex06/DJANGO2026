@@ -1,0 +1,451 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: sans-serif;
+    background-color: #152039;
+    color: #eaeef3;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    color: #34b8f1;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    width: min(1160px, 92%);
+    margin: 0 auto;
+}
+
+/* Header & Navigatie */
+.site-header {
+    background-color: #1b2535;
+    border-bottom: 1px solid #2a3646;
+    padding: 14px 0;
+}
+
+.header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fbfbfc;
+    letter-spacing: 0.04em;
+}
+
+.brand:hover {
+    text-decoration: none;
+    color: #33b4ec;
+}
+
+.main-nav {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.main-nav a {
+    color: #d3dbe4;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.main-nav a:hover {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Continut principal */
+.main-content {
+    flex: 1;
+    padding: 32px 0 64px;
+}
+
+.page-head {
+    margin-bottom: 24px;
+}
+
+.page-head h1 {
+    font-size: 2rem;
+    color: #f8fafc;
+    margin-bottom: 6px;
+}
+
+.page-head p {
+    color: #9fadc2;
+}
+
+/* Bara de filtre */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    background-color: #1d283a;
+    border: 1px solid #303e52;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 28px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 200px;
+    flex: 1;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* Input-uri si butoane */
+label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #425166;
+    background-color: #121c32;
+    color: #f1f3f5;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #32bbf6;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+    text-decoration: none;
+    opacity: 0.92;
+}
+
+.btn-primary {
+    background-color: #2261e9;
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background-color: #314055;
+    color: #e7ebf1;
+}
+
+/* Grid si Carduri */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background-color: #1c2637;
+    border: 1px solid #2d394b;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    color: #fafbfc;
+}
+
+.card-meta {
+    font-size: 0.9rem;
+    color: #9eadc2;
+}
+
+.card-desc {
+    color: #d4dbe4;
+    font-size: 0.94rem;
+    flex: 1;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #3f5068;
+}
+
+/* Badge-uri si status stoc */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.badge-pegi {
+    background-color: #485567;
+}
+
+.badge-limited {
+    background-color: #bc1818;
+}
+
+.badge-event {
+    background-color: #0588ca;
+}
+
+.price {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #229dd1;
+}
+
+.price-lg {
+    font-size: 1.7rem;
+}
+
+.stock {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.stock-ok { color: #2dd296; }
+.stock-low { color: #cc9d25; }
+.stock-out { color: #be1f1f; }
+
+/* Pagina detalii joc */
+.back-link {
+    margin-bottom: 18px;
+}
+
+.detail-box {
+    background-color: #1c2637;
+    border: 1px solid #2d394b;
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #2d394b;
+}
+
+.detail-header h1 {
+    font-size: 2rem;
+    margin: 10px 0 4px;
+    color: #fafbfc;
+}
+
+.detail-price-box {
+    text-align: right;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+.detail-section h2,
+.detail-section h3 {
+    color: #f8fafc;
+    margin-bottom: 10px;
+}
+
+.info-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag {
+    background-color: #0f172a;
+    border: 1px solid #404b5c;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+}
+
+.dlc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dlc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    background-color: #0f172a;
+    border: 1px solid #27313e;
+    border-radius: 8px;
+}
+
+/* Formulare (Contact si Evenimente) */
+.form-card {
+    background-color: #1c2637;
+    border: 1px solid #2d394b;
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 640px;
+}
+
+.form-card h2 {
+    margin-bottom: 16px;
+    color: #f8fafc;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.help-text {
+    color: #94a3b8;
+    font-size: 0.82rem;
+}
+
+.form-errors,
+.field-error {
+    color: #ca6f6f;
+    background-color: rgba(185, 24, 24, 0.2);
+    border: 1px solid rgba(159, 23, 23, 0.5);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+}
+
+.form-errors {
+    margin-bottom: 16px;
+}
+
+/* Layout 2 coloane pentru Evenimente */
+.two-col-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.two-col-layout h2 {
+    margin-bottom: 16px;
+    color: #f8fafc;
+}
+
+.events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.event-date {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.muted {
+    color: #94a3b8;
+}
+
+.empty-state {
+    background-color: #1c2637;
+    border: 1px dashed #404b5c;
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Footer */
+.site-footer {
+    background-color: #1c2637;
+    border-top: 1px solid #2d394b;
+    padding: 18px 0;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.88rem;
+}
+
+@media (max-width: 820px) {
+    .two-col-layout {
+        grid-template-columns: 1fr;
+    }
+    .detail-price-box {
+        text-align: left;
+    }
+}

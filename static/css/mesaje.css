@@ -1,0 +1,175 @@
+.hud-messages-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(410px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+
+.hud-msg {
+    pointer-events: auto;
+    display: flex;
+    align-items: stretch;
+    background: rgba(23, 35, 63, 0.94);
+    backdrop-filter: blur(10px);
+    color: #f1f4f8;
+    font-family: sans-serif;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    animation: hudSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    overflow: hidden;
+}
+
+.hud-msg__accent {
+    width: 8px;
+    flex-shrink: 0;
+}
+
+.hud-msg__body {
+    flex: 1;
+    padding: 12px 16px 14px 14px;
+}
+
+.hud-msg__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.hud-msg__badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+}
+
+.hud-msg__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #e8ecf1;
+}
+
+.hud-msg__close {
+    background: transparent;
+    border: none;
+    color: #8d9aac;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.hud-msg__close:hover {
+    color: #ffffff;
+}
+
+
+.hud-msg.msg-debug {
+    background: rgba(24, 14, 44, 0.95);
+    border: 1px dashed #a34ef2;
+    box-shadow: 0 8px 24px rgba(160, 78, 236, 0.28);
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+.hud-msg.msg-debug .hud-msg__accent {
+    background: linear-gradient(180deg, #b97df4, #801fd5);
+}
+.hud-msg.msg-debug .hud-msg__badge {
+    background: rgba(146, 70, 218, 0.22);
+    color: #d8b4fe;
+    border: 1px solid rgba(182, 121, 243, 0.45);
+}
+.hud-msg.msg-debug .hud-msg__text {
+    font-size: 0.82rem;
+    color: #e3cff9;
+}
+
+
+.hud-msg.msg-info {
+    background: linear-gradient(135deg, rgba(12, 33, 50, 0.96), rgba(14, 21, 38, 0.96));
+    border: 1px solid rgba(9, 185, 216, 0.55);
+    box-shadow: 0 8px 24px rgba(10, 192, 224, 0.22);
+}
+.hud-msg.msg-info .hud-msg__accent {
+    background: linear-gradient(180deg, #1bb9d2, #0284c7);
+}
+.hud-msg.msg-info .hud-msg__badge {
+    background: rgba(9, 188, 219, 0.2);
+    color: #5de0f2;
+}
+
+
+.hud-msg.msg-success {
+    background: linear-gradient(135deg, rgba(6, 42, 34, 0.96), rgba(15, 24, 44, 0.96));
+    border: 1px solid rgba(19, 192, 134, 0.6);
+    box-shadow: 0 8px 26px rgba(18, 190, 133, 0.26);
+}
+.hud-msg.msg-success .hud-msg__accent {
+    background: linear-gradient(180deg, #31d599, #07a171);
+}
+.hud-msg.msg-success .hud-msg__badge {
+    background: rgba(20, 195, 137, 0.22);
+    color: #6ceab8;
+}
+
+
+.hud-msg.msg-warning {
+    background: linear-gradient(135deg, rgba(51, 35, 11, 0.96), rgba(27, 27, 37, 0.96));
+    border: 1px solid rgba(244, 161, 17, 0.65);
+    box-shadow: 0 8px 24px rgba(248, 163, 17, 0.24);
+}
+.hud-msg.msg-warning .hud-msg__accent {
+    width: 12px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #f39d08,
+        #ee9b0a 6px,
+        #1b2535 6px,
+        #161e2b 12px
+    );
+}
+.hud-msg.msg-warning .hud-msg__badge {
+    background: rgba(243, 158, 11, 0.22);
+    color: #ecc544;
+}
+
+
+.hud-msg.msg-error {
+    background: linear-gradient(135deg, rgba(56, 13, 21, 0.97), rgba(25, 19, 31, 0.97));
+    border: 1px solid rgba(229, 59, 59, 0.75);
+    box-shadow: 0 8px 28px rgba(223, 62, 62, 0.35);
+    animation: hudSlideIn 0.3s ease forwards, hudShake 0.4s ease 0.25s;
+}
+.hud-msg.msg-error .hud-msg__accent {
+    background: linear-gradient(180deg, #eb6969, #bb1f1f);
+}
+.hud-msg.msg-error .hud-msg__badge {
+    background: rgba(234, 63, 63, 0.25);
+    color: #f39b9b;
+}
+
+@keyframes hudSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(40px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes hudShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}

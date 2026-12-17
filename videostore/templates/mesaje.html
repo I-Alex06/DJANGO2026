@@ -1,0 +1,35 @@
+{% if messages %}
+    <div class="hud-messages-container" role="region" aria-label="Notificari aplicatie">
+            {% for message in messages %}
+        <div class="hud-msg {{ message.tags }}" role="alert">
+                <div class="hud-msg__accent"></div>
+                <div class="hud-msg__body">
+            <div class="hud-msg__header">
+                    <span class="hud-msg__badge">
+                {% if 'msg-debug' in message.tags %}
+                        &gt;_ DEBUG
+                {% elif 'msg-info' in message.tags %}
+                        [i] INFO
+                {% elif 'msg-success' in message.tags %}
+                        [OK] SUCCES
+                {% elif 'msg-warning' in message.tags %}
+                        [!] ATENTIE
+                {% elif 'msg-error' in message.tags %}
+                        [X] EROARE
+                {% else %}
+                        NOTIFICARE
+                {% endif %}
+                    </span>
+                    <button
+                type="button"
+                class="hud-msg__close"
+                onclick="this.closest('.hud-msg').remove()"
+                aria-label="Inchide notificarea"
+                    >&times;</button>
+            </div>
+            <p class="hud-msg__text">{{ message }}</p>
+                </div>
+        </div>
+            {% endfor %}
+    </div>
+{% endif %}

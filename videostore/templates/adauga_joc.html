@@ -1,0 +1,46 @@
+{% extends "baza.html" %}
+
+{% block title %}Adauga Joc Video - GameStore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Adauga un joc video nou</h1>
+    <p>Pretul final in RON se calculeaza automat pe baza pretului in EUR si a cursului valutar.</p>
+</section>
+
+<div class="form-card">
+    <form method="post" action="{% url 'adauga_joc' %}" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="field-error">
+                        {% for error in field.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Salveaza jocul</button>
+            <a href="{% url 'produse' %}" class="btn btn-secondary">Anuleaza</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

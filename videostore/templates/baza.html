@@ -1,9 +1,12 @@
 {% load static %}
+{% include "mesaje.html" %}
 <!DOCTYPE html>
 <html lang="ro">
 <head>
     <title>{% block title %}{{ firma.nume }}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/pagini.css' %}">
     <link rel="stylesheet" href="{% static 'css/nav.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mesaje.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>

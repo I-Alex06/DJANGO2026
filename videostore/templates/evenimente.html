@@ -1,0 +1,75 @@
+{% extends "baza.html" %}
+
+{% block title %}Evenimente Promotionale - GameStore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Evenimente Promotionale</h1>
+    <p>Descopera lansarile, turneele si campaniile de reduceri si inscrie-te online.</p>
+</section>
+
+<div class="two-col-layout">
+    <section>
+        <h2>Calendar evenimente</h2>
+        {% if evenimente %}
+            <div class="events-list">
+                {% for ev in evenimente %}
+                    <article class="card event-card">
+                        <div class="card-top">
+                            <span class="badge badge-event">{{ ev.get_tip_eveniment_display }}</span>
+                            <span class="event-date">{{ ev.data_ora_inceput|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <h3 class="card-title">{{ ev.titlu }}</h3>
+                        <p class="card-desc">{{ ev.descriere }}</p>
+                        <p class="card-meta">
+                            <strong>Locatie:</strong>
+                            {% if ev.sediu %}
+                                {{ ev.sediu.nume_sediu }} ({{ ev.sediu.adresa_completa }})
+                            {% else %}
+                                Eveniment Online
+                            {% endif %}
+                        </p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>Nu exista evenimente promotionale inregistrate momentan.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <aside>
+        <div class="form-card">
+            <h2>Inscriere la eveniment</h2>
+            <form method="post" action="{% url 'evenimente' %}" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="field-error">
+                                {% for error in field.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary">Confirma inscrierea</button>
+            </form>
+        </div>
+    </aside>
+</div>
+{% endblock %}

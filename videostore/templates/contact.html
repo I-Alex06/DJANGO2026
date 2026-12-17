@@ -1,0 +1,43 @@
+{% extends "baza.html" %}
+
+{% block title %}Contact - GameStore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Contacteaza-ne</h1>
+    <p>Ai intrebari despre jocuri, precomenzi sau evenimente? Trimite-ne un mesaj.</p>
+</section>
+
+<div class="form-card">
+    <form method="post" action="{% url 'contact' %}" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="field-error">
+                        {% for error in field.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Trimite mesajul</button>
+    </form>
+</div>
+{% endblock %}

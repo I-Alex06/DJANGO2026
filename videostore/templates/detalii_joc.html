@@ -1,0 +1,101 @@
+{% extends "baza.html" %}
+
+{% block title %}{{ joc.titlu }} - GameStore{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="{% url 'produse' %}">&larr; Inapoi la catalog</a></p>
+
+<article class="detail-box">
+    <div class="detail-header">
+        <div>
+            <div class="card-top">
+                <span class="badge" style="background-color: {{ joc.categorie.culoare|default:'#2563eb' }};">
+                    {{ joc.categorie.nume }}
+                </span>
+                <span class="badge badge-pegi">{{ joc.rating_pegi }}</span>
+                {% if joc.este_editie_limitata %}
+                    <span class="badge badge-limited">Editie Limitata</span>
+                {% endif %}
+            </div>
+            <h1>{{ joc.titlu }}</h1>
+            <p class="card-meta">
+                Dezvoltator: <strong>{{ joc.dezvoltator.nume }}</strong> ({{ joc.dezvoltator.tara_origine }})
+            </p>
+        </div>
+
+        <div class="detail-price-box">
+            <div class="price price-lg">{{ joc.pret|floatformat:2 }} RON</div>
+            <div class="stock {% if joc.stoc == 0 %}stock-out{% elif joc.stoc <= 3 %}stock-low{% else %}stock-ok{% endif %}">
+                {% if joc.stoc == 0 %}
+                    Indisponibil momentan
+                {% else %}
+                    In stoc: {{ joc.stoc }} bucati
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h2>Descriere</h2>
+        <p>{{ joc.descriere }}</p>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-section">
+            <h3>Informatii generale</h3>
+            <ul class="info-list">
+                <li><strong>Data lansare:</strong> {{ joc.data_lansare|date:"d.m.Y"|default:"TBA (neanuntata)" }}</li>
+                <li>
+                    <strong>Limbi disponibile:</strong>
+                    {% if joc.limbi_disponibile %}
+                        {{ joc.limbi_disponibile|join:", " }}
+                    {% else %}
+                        Nespecificat
+                    {% endif %}
+                </li>
+                {% if joc.dezvoltator.site_web %}
+                    <li>
+                        <strong>Site dezvoltator:</strong>
+                        <a href="{{ joc.dezvoltator.site_web }}" target="_blank" rel="noopener">{{ joc.dezvoltator.site_web }}</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="detail-section">
+            <h3>Platforme compatibile</h3>
+            {% if joc.platforme.all %}
+                <div class="tag-list">
+                    {% for platforma in joc.platforme.all %}
+                        <span class="tag">{{ platforma.nume }} ({{ platforma.get_tip_suport_display }})</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">Nu sunt asociate platforme momentan.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-section">
+        <h2>Expansiuni / DLC-uri</h2>
+        {% if joc.dlc_uri.all %}
+            <div class="dlc-list">
+                {% for dlc in joc.dlc_uri.all %}
+                    <div class="dlc-item">
+                        <div>
+                            <strong>#{{ dlc.nr_expansiune }} - {{ dlc.titlu }}</strong>
+                            <p class="muted">
+                                Lansare: {{ dlc.data_lansare|date:"d.m.Y"|default:"TBA" }}
+                                {% if dlc.dimensiune_gb %} | Dimensiune: {{ dlc.dimensiune_gb }} GB{% endif %}
+                            </p>
+                        </div>
+                        <span class="price">{{ dlc.pret_suplimentar|floatformat:2 }} RON</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">Acest joc nu are expansiuni DLC disponibile.</p>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

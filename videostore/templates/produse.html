@@ -1,0 +1,81 @@
+{% extends "baza.html" %}
+
+{% block title %}Produse - GameStore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Catalog Jocuri Video</h1>
+    <p>Filtreaza jocurile dupa categorie sau pret maxim.</p>
+</section>
+
+<form method="get" action="{% url 'produse' %}" class="filter-bar">
+    <div class="filter-group">
+        <label for="categorie">Categorie</label>
+        <select id="categorie" name="categorie">
+            <option value="">Toate categoriile</option>
+            {% for cat in categorii %}
+                <option value="{{ cat.id_categorie }}" {% if request.GET.categorie == cat.id_categorie|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.nume }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="pret_max">Pret maxim (RON)</label>
+        <input
+            type="text"
+            id="pret_max"
+            name="pret_max"
+            value="{{ request.GET.pret_max|default:'' }}"
+            placeholder="ex: 200"
+        >
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Filtreaza</button>
+        <a href="{% url 'produse' %}" class="btn btn-secondary">Reseteaza</a>
+    </div>
+</form>
+
+{% if jocuri %}
+    <div class="cards-grid">
+        {% for joc in jocuri %}
+            <article class="card game-card">
+                <div class="card-top">
+                    <span class="badge" style="background-color: {{ joc.categorie.culoare|default:'#205bdc' }};">
+                        {{ joc.categorie.nume }}
+                    </span>
+                    <span class="badge badge-pegi">{{ joc.rating_pegi }}</span>
+                    {% if joc.este_editie_limitata %}
+                        <span class="badge badge-limited">Editie Limitata</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="card-title">{{ joc.titlu }}</h2>
+                <p class="card-meta">Dezvoltator: <strong>{{ joc.dezvoltator.nume }}</strong></p>
+                <p class="card-desc">{{ joc.descriere|truncatewords:20 }}</p>
+
+                <div class="card-footer">
+                    <div>
+                        <span class="price">{{ joc.pret|floatformat:2 }} RON</span>
+                        <span class="stock {% if joc.stoc == 0 %}stock-out{% elif joc.stoc <= 3 %}stock-low{% else %}stock-ok{% endif %}">
+                            {% if joc.stoc == 0 %}
+                                Stoc epuizat
+                            {% else %}
+                                Stoc: {{ joc.stoc }} buc.
+                            {% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'detalii_joc' joc.id_joc %}" class="btn btn-primary">Detalii</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Nu au fost gasite jocuri pentru criteriile alese.</p>
+        <a href="{% url 'produse' %}" class="btn btn-secondary">Vezi toate jocurile</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -150,7 +150,7 @@ MEDIA_URL = '/media/'
 from django.contrib.messages import constants as message_constants
 
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
-
+MESSAGE_LEVEL = message_constants.DEBUG
 #Personalizarea nivelurilor de mesaje:
 MESSAGE_TAGS = {
     message_constants.DEBUG: 'debug',
