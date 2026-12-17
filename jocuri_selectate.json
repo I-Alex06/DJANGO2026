@@ -1,0 +1,32 @@
+[
+  {
+    "id_joc": 7,
+    "titlu": "GTA 7",
+    "pret": 99999.0,
+    "stoc": 0,
+    "rating_pegi": "PEGI 18",
+    "este_editie_limitata": false,
+    "categorie": "RPG",
+    "dezvoltator": "RockyStar Games"
+  },
+  {
+    "id_joc": 2,
+    "titlu": "CS 3",
+    "pret": 999.0,
+    "stoc": 0,
+    "rating_pegi": "PEGI 18",
+    "este_editie_limitata": false,
+    "categorie": "Shooter",
+    "dezvoltator": "Valve"
+  },
+  {
+    "id_joc": 4,
+    "titlu": "Minecraft Dungeons",
+    "pret": 120.0,
+    "stoc": 15,
+    "rating_pegi": "PEGI 3",
+    "este_editie_limitata": true,
+    "categorie": "RPG",
+    "dezvoltator": "Mojand"
+  }
+]

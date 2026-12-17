@@ -1,0 +1,63 @@
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+    --body-bg: #0d0d11;
+    --darkened-bg: #000000;
+    --body-fg: #1e2c43;
+    --body-quiet-color: #4b5b72;
+    --header-bg: #1d2b44;
+    --header-color: #201515;
+    --header-link-color: #ffffff;
+    --breadcrumbs-bg: #df2626;
+    --breadcrumbs-fg: #dcdcdb;
+    --breadcrumbs-link-fg: #ffffff;
+    --selected-row: #fbe382;
+    --primary: #1c2940;
+    --secondary: #466485;
+    --link-fg: #184ee0;
+    --link-hover-color: #0d1527;
+}
+
+
+body,
+#container,
+#content {
+    background-color: #261c1c;
+    color: #e8edf8;
+}
+
+
+#header {
+    background-color: #1e2b44;
+}
+
+#nav-sidebar {
+    background-color: #101d2c;
+    border-right: 1px solid #080f18;
+}
+
+#nav-sidebar .module caption,
+.module h2,
+.module caption {
+    background-color: #254d7b;
+    color: #ffffff;
+}
+
+
+div.breadcrumbs {
+    background-color: #3e5874;
+    color: #f5f9fc;
+    padding: 10px 40px;
+}
+
+div.breadcrumbs a {
+    color: #facb5f;
+}
+
+
+#changelist table tbody tr.selected,
+#changelist table tbody tr.selected td,
+#changelist table tbody tr.selected th {
+    background-color: #fee685 !important;
+    color: #1d283b !important;
+}

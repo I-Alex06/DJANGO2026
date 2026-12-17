@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/custom_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+    <div id="site-name" style="display: flex; align-items: center; gap: 12px;">
+        <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+            <img src="{% static 'imagini/sigla_admin.jpg' %}" alt="Sigla Admin" style="height: 36px; width: auto; border-radius: 6px;">
+            <span>{{ site_header|default:_('Django administration') }}</span>
+        </a>
+    </div>
+    {% if user.is_anonymous %}
+        <div style="margin-left: auto;">
+            {% include "admin/color_theme_toggle.html" %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
