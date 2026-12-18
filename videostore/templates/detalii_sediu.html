@@ -1,0 +1,36 @@
+{% extends "baza.html" %}
+
+{% block title %}{{ sediu.nume_sediu }} - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="{% url 'locatii' %}">&larr; Inapoi la locatii</a></p>
+
+<article class="detail-box">
+    <h1>{{ sediu.nume_sediu }}</h1>
+
+    <ul class="info-list">
+        <li><strong>Adresa:</strong> {{ sediu.adresa_completa }}</li>
+        <li><strong>Telefon contact:</strong> {{ sediu.telefon_contact }}</li>
+        <li>
+            <strong>Zona de testare jocuri:</strong>
+            {% if sediu.are_zona_testare %}Da (console/PC disponibile){% else %}Nu{% endif %}
+        </li>
+    </ul>
+
+    <div class="detail-section">
+        <h2>Evenimente gazduite in acest sediu</h2>
+        {% if sediu.evenimente.all %}
+            <ul class="info-list">
+                {% for ev in sediu.evenimente.all %}
+                    <li>
+                        <a href="{{ ev.get_absolute_url }}">{{ ev.titlu }}</a>
+                        ({{ ev.get_tip_eveniment_display }} — {{ ev.data_ora_inceput|date:"d.m.Y H:i" }})
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Momentan nu sunt programate evenimente in acest sediu.</p>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

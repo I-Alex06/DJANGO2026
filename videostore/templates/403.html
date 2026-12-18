@@ -1,0 +1,86 @@
+{% extends "baza.html" %}
+
+{% block title %}{{ titlu|default:"Eroare 403" }} - {{ firma.nume }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .eroare-403-card {
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 28px;
+        border: 1px solid #3f4c5e;
+        border-radius: 10px;
+        background-color: #1a2332;
+        color: #e6ebf0;
+    }
+    .eroare-403-salut {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #2eb9f4;
+    }
+    .eroare-403-card h1 {
+        margin-bottom: 14px;
+    }
+    .eroare-403-mesaj-custom {
+        margin: 14px 0;
+        padding: 12px 16px;
+        border-left: 4px solid #e79509;
+        background-color: rgba(245, 158, 8, 0.12);
+    }
+    .eroare-403-contor {
+        margin-top: 18px;
+        font-size: 0.95rem;
+        color: #b9c6d5;
+    }
+    .eroare-403-avertisment {
+        margin-top: 14px;
+        padding: 12px 16px;
+        color: #df4040;
+        font-weight: 700;
+        border: 1px solid #ff3b3b;
+        border-radius: 6px;
+        background-color: rgba(245, 64, 64, 0.12);
+    }
+    .eroare-403-actiuni {
+        margin-top: 22px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="eroare-403-card">
+    <p class="eroare-403-salut">
+        {% if user.is_authenticated %}
+            Salut {{ user.username }}
+        {% else %}
+            Salut preastimate anonim
+        {% endif %}
+    </p>
+
+    <h1>{{ titlu|default:"Eroare 403" }}</h1>
+
+    <p>Nu este permis accesul la resursa curenta.</p>
+
+    {% if mesaj_personalizat %}
+        <div class="eroare-403-mesaj-custom">
+            <strong>Motiv:</strong> {{ mesaj_personalizat }}
+        </div>
+    {% endif %}
+
+    <p class="eroare-403-contor">
+        Numar de accesari ale unei pagini 403 in sesiunea curenta:
+        <strong>{{ nr_accesari_403 }}</strong>
+    </p>
+
+    {% if nr_accesari_403 > n_max_403 %}
+        <p class="eroare-403-avertisment">
+            Atentie! Ai depasit pragul maxim admis ({{ n_max_403 }}) de incercari de acces neautorizat in aceasta sesiune!
+        </p>
+    {% endif %}
+
+    <div class="eroare-403-actiuni">
+        <a href="{% url 'index' %}" class="btn btn-primary">Inapoi la pagina principala</a>
+    </div>
+</section>
+{% endblock %}

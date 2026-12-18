@@ -1,0 +1,61 @@
+{% extends "baza.html" %}
+
+{% block title %}Inregistrare - VideoStore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Creare cont nou</h1>
+    <p>Campurile de profil sunt optionale. Daca completezi Nickname si Data nasterii, se creeaza automat si profilul tau.</p>
+</section>
+
+<div class="form-card">
+    <form method="post" action="{% url 'inregistrare' %}" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h2>Date cont (obligatorii)</h2>
+        {% for field in form %}
+            {% if field.name != "nickname" and field.name != "data_nasterii" and field.name != "avatar" and field.name != "bio" and field.name != "newsletter_activ" %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}
+                        <div class="field-error">
+                            {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <h2 style="margin-top: 28px;">Date Profil (optionale)</h2>
+        {% for field in form %}
+            {% if field.name == "nickname" or field.name == "data_nasterii" or field.name == "avatar" or field.name == "bio" or field.name == "newsletter_activ" %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}
+                        <div class="field-error">
+                            {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Creeaza cont</button>
+            <a href="{% url 'login' %}" class="btn btn-secondary">Ai deja cont? Login</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,5 +1,8 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import AbstractUser
+from django.urls import reverse
+
 
 
 class Categorie(models.Model):
@@ -241,6 +244,8 @@ class JocVideo(models.Model):
 
     def __str__(self):
         return self.titlu
+    def get_absolute_url(self):
+            return reverse('detalii_joc', kwargs={'id_joc': self.id_joc})
 
 
 class DLC(models.Model):
@@ -302,6 +307,8 @@ class SediuMagazin(models.Model):
 
     def __str__(self):
         return self.nume_sediu
+    def get_absolute_url(self):
+        return reverse('detalii_sediu', kwargs={'id_sediu': self.id_sediu})
 
 
 class EvenimentPromotional(models.Model):
@@ -356,3 +363,331 @@ class EvenimentPromotional(models.Model):
 
     def __str__(self):
         return f'{self.titlu} ({self.get_tip_eveniment_display()})'
+    def get_absolute_url(self):
+            return reverse('detalii_eveniment', kwargs={'id_eveniment': self.id_eveniment})
+
+class Utilizator(AbstractUser):
+    # Mosteneste din AbstractUser: id, username, first_name, last_name, email, password
+    telefon = models.CharField(
+        max_length=20,
+        error_messages={
+            'blank': 'Numarul de telefon este obligatoriu.',
+            'max_length': 'Numarul de telefon nu poate depasi 20 de caractere.',
+        },
+    )
+    tara = models.CharField(max_length=60, default='Romania')
+    judet = models.CharField(max_length=60)
+    nickname = models.CharField(
+        max_length=20,
+        null=True,
+        blank=True,
+        help_text='Camp optional - Nickname.',
+    )
+    data_nasterii = models.DateField(
+
+        null=True,
+        blank=True,
+        help_text='Camp optional - Data nasterii.',
+    )
+
+
+    REQUIRED_FIELDS = ['email', 'telefon', 'tara', 'judet']
+
+    class Meta:
+        ordering = ['username']
+        verbose_name = 'Utilizator'
+        verbose_name_plural = 'Utilizatori'
+
+    def __str__(self):
+        nume_complet = self.get_full_name()
+        return f'{self.username} ({nume_complet})' if nume_complet else self.username
+
+
+class Profil(models.Model):
+    id_profil = models.AutoField(primary_key=True)
+    utilizator = models.OneToOneField(
+        Utilizator,
+        on_delete=models.CASCADE,
+        related_name='profil',
+    )
+    nickname = models.CharField(
+        max_length=20,
+        unique=True,
+        error_messages={
+            'unique': 'Acest nickname de gaming este deja folosit.',
+        },
+    )
+    avatar = models.ImageField(
+        upload_to='avatare_utilizatori/',
+        null=True,
+        blank=True,
+        help_text='Imagine de profil (optional).',
+    )
+    bio = models.TextField(
+        null=True,
+        blank=True,
+        help_text='Scurta descriere afisata pe profil (optional).',
+    )
+    data_nasterii = models.DateField(
+        
+    )
+    newsletter_activ = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = 'Profil'
+        verbose_name_plural = 'Profile'
+
+    def __str__(self):
+        return f'Profil {self.nickname} ({self.utilizator.username})'
+
+
+class Departament(models.Model):
+    id_departament = models.AutoField(primary_key=True)
+    nume = models.CharField(
+        max_length=100,
+        unique=True,
+        error_messages={
+            'unique': 'Exista deja un departament cu acest nume.',
+        },
+    )
+    descriere = models.TextField()
+    buget_anual = models.FloatField()
+
+    # Relatie 0..1 : 0..1 cu Angajat (poate fi null daca postul de sef este vacant)
+    sef = models.OneToOneField(
+        'Angajat',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='departament_condus',
+        help_text='Angajatul care conduce departamentul (poate ramane gol).',
+    )
+
+    class Meta:
+        ordering = ['nume']
+        verbose_name = 'Departament'
+        verbose_name_plural = 'Departamente'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(buget_anual__gte=0),
+                name='departament_buget_nenegativ',
+            ),
+        ]
+
+    def __str__(self):
+        return self.nume
+
+
+class Angajat(models.Model):
+    id_angajat = models.AutoField(primary_key=True)
+    
+    utilizator = models.OneToOneField(
+        Utilizator,
+        on_delete=models.CASCADE,
+        related_name='angajat',
+    )
+    departament = models.ForeignKey(
+        Departament,
+        on_delete=models.PROTECT,
+        related_name='angajati',
+    )
+    functie = models.CharField(max_length=100)
+    data_angajare = models.DateField()
+    salariu = models.FloatField()
+    este_activ = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['departament', 'functie']
+        verbose_name = 'Angajat'
+        verbose_name_plural = 'Angajati'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(salariu__gt=0),
+                name='angajat_salariu_pozitiv',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.utilizator.username} - {self.functie} ({self.departament.nume})'
+
+
+class Voucher(models.Model):
+    id_voucher = models.AutoField(primary_key=True)
+    cod = models.CharField(
+        max_length=30,
+        unique=True,
+        error_messages={
+            'unique': 'Acest cod de voucher exista deja.',
+        },
+    )
+    procent_reducere = models.IntegerField(
+        help_text='Procent intreg de reducere cuprins intre 1 si 100.',
+    )
+    data_expirare = models.DateField()
+    este_activ = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-data_expirare']
+        verbose_name = 'Voucher'
+        verbose_name_plural = 'Vouchere'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(procent_reducere__gte=1)
+                & models.Q(procent_reducere__lte=100),
+                name='voucher_procent_valid',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.cod} (-{self.procent_reducere}%)'
+
+
+class Comanda(models.Model):
+    class StatusComanda(models.TextChoices):
+        IN_ASTEPTARE = 'IN_ASTEPTARE', 'In asteptare'
+        CONFIRMATA = 'CONFIRMATA', 'Confirmata'
+        EXPEDIATA = 'EXPEDIATA', 'Expediata'
+        LIVRATA = 'LIVRATA', 'Livrata'
+        ANULATA = 'ANULATA', 'Anulata'
+
+    class MetodaPlata(models.TextChoices):
+        CARD = 'CARD', 'Card'
+        RAMBURS = 'RAMBURS', 'Ramburs'
+        TRANSFER = 'TRANSFER', 'Transfer'
+
+    id_comanda = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        Utilizator,
+        on_delete=models.PROTECT,
+        related_name='comenzi',
+    )
+    voucher = models.ForeignKey(
+        Voucher,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='comenzi',
+    )
+    produse = models.ManyToManyField(
+        JocVideo,
+        through='ElementComanda',
+        related_name='comenzi',
+    )
+    data_inregistrare = models.DateTimeField(auto_now_add=True)
+    livrare_curier = models.BooleanField(default=True)
+    status = models.CharField(
+        max_length=20,
+        choices=StatusComanda.choices,
+        default=StatusComanda.IN_ASTEPTARE,
+    )
+    metoda_plata = models.CharField(
+        max_length=20,
+        choices=MetodaPlata.choices,
+        default=MetodaPlata.CARD,
+    )
+
+    class Meta:
+        ordering = ['-data_inregistrare']
+        verbose_name = 'Comanda'
+        verbose_name_plural = 'Comenzi'
+        indexes = [
+            models.Index(fields=['status'], name='idx_comanda_status'),
+            models.Index(fields=['data_inregistrare'], name='idx_comanda_data'),
+        ]
+
+    def __str__(self):
+        return f'Comanda #{self.id_comanda} - {self.utilizator.username} ({self.get_status_display()})'
+
+
+class ElementComanda(models.Model):
+    comanda = models.ForeignKey(
+        Comanda,
+        on_delete=models.CASCADE,
+        related_name='elemente',
+    )
+    joc = models.ForeignKey(
+        JocVideo,
+        on_delete=models.PROTECT,
+        related_name='elemente_comanda',
+    )
+    cantitate = models.IntegerField(default=1)
+
+    class Meta:
+        verbose_name = 'Element Comanda'
+        verbose_name_plural = 'Elemente Comanda'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['comanda', 'joc'],
+                name='unique_joc_per_comanda',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(cantitate__gte=1),
+                name='element_comanda_cantitate_pozitiva',
+            ),
+        ]
+
+    def __str__(self):
+        return f'Comanda #{self.comanda.id_comanda}: {self.joc.titlu} x{self.cantitate}'
+
+
+class Review(models.Model):
+    id_review = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        Utilizator,
+        on_delete=models.CASCADE,
+        related_name='review_uri',
+    )
+    joc = models.ForeignKey(
+        JocVideo,
+        on_delete=models.CASCADE,
+        related_name='review_uri',
+    )
+    nota = models.IntegerField(
+        help_text='Nota acordata jocului (intre 1 si 5).',
+    )
+    titlu = models.CharField(max_length=120)
+    comentariu = models.TextField()
+    data_postare = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-data_postare']
+        verbose_name = 'Review'
+        verbose_name_plural = 'Review-uri'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(nota__gte=1) & models.Q(nota__lte=5),
+                name='review_nota_intre_1_si_5',
+            ),
+            models.UniqueConstraint(
+                fields=['utilizator', 'joc'],
+                name='unique_review_utilizator_joc',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.joc.titlu} - {self.nota}/5 ({self.utilizator.username})'
+
+
+class ListaFavorite(models.Model):
+    id_lista = models.AutoField(primary_key=True)
+    utilizator = models.ForeignKey(
+        Utilizator,
+        on_delete=models.CASCADE,
+        related_name='liste_favorite',
+    )
+    jocuri = models.ManyToManyField(
+        JocVideo,
+        related_name='liste_favorite',
+        blank=True,
+    )
+    nume_lista = models.CharField(max_length=100)
+    data_creare = models.DateTimeField(auto_now_add=True)
+    este_publica = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-data_creare']
+        verbose_name = 'Lista Favorite'
+        verbose_name_plural = 'Liste Favorite'
+
+    def __str__(self):
+        return f'{self.nume_lista} ({self.utilizator.username})'

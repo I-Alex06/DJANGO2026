@@ -1,0 +1,60 @@
+{% extends "baza.html" %}
+
+{% block title %}Profilul meu - Videostore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Profilul meu</h1>
+    <p>Datele afisate mai jos sunt incarcate din sesiunea curenta.</p>
+</section>
+
+<div class="detail-box">
+    <div class="detail-grid">
+        <div class="detail-section">
+            <h2>Date din tabelul Utilizator</h2>
+            <ul class="info-list">
+                <li><strong>Username:</strong> {{ date_utilizator.username }}</li>
+                <li><strong>Prenume:</strong> {{ date_utilizator.first_name }}</li>
+                <li><strong>Nume:</strong> {{ date_utilizator.last_name }}</li>
+                <li><strong>Email:</strong> {{ date_utilizator.email }}</li>
+                <li><strong>Telefon:</strong> {{ date_utilizator.telefon }}</li>
+                <li><strong>Tara:</strong> {{ date_utilizator.tara }}</li>
+                <li><strong>Judet:</strong> {{ date_utilizator.judet }}</li>
+                <li><strong>Nickname (Utilizator):</strong> {{ date_utilizator.nickname }}</li>
+                <li><strong>Data nasterii (Utilizator):</strong> {{ date_utilizator.data_nasterii }}</li>
+            </ul>
+        </div>
+
+        <div class="detail-section">
+            <h2>Date din tabelul Profil</h2>
+            {% if date_profil %}
+                {% if date_profil.avatar_url %}
+                    <p style="margin-bottom: 12px;">
+                        <img
+                            src="{{ date_profil.avatar_url }}"
+                            alt="Avatar {{ date_profil.nickname }}"
+                            style="max-width: 120px; border-radius: 8px; border: 1px solid #475569;"
+                        >
+                    </p>
+                {% endif %}
+                <ul class="info-list">
+                    <li><strong>Nickname gaming:</strong> {{ date_profil.nickname }}</li>
+                    <li><strong>Data nasterii:</strong> {{ date_profil.data_nasterii }}</li>
+                    <li><strong>Bio:</strong> {{ date_profil.bio }}</li>
+                    <li><strong>Newsletter activ:</strong> {{ date_profil.newsletter_activ }}</li>
+                </ul>
+            {% else %}
+                <p class="muted">
+                    Nu ai inca o intrare in tabelul Profil. Poti adauga datele de profil din pagina de editare.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="filter-actions">
+        <a href="{% url 'editeaza_profil' %}" class="btn btn-primary">Editeaza datele si profilul</a>
+        <a href="{% url 'schimba_parola' %}" class="btn btn-secondary">Schimba parola</a>
+        <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+{% endblock %}

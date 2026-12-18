@@ -1,5 +1,6 @@
 {% extends "baza.html" %}
 {% load static %}
+{% load taguri_custom %}
 
 {% block title %}Acasa - {{ firma.nume }}{% endblock %}
 
@@ -29,4 +30,9 @@
     <p><strong>Program magazin fizic si suport:</strong> {{ firma.program }}</p>
     <p>Codurile digitale se livreaza automat 24/7 imediat dupa confirmarea comenzii, iar comenzile fizice pleaca prin curier rapid in 24 de ore.</p>
 </section>
+<section>
+    <H2>Produse:</H2>
+    <p>{% stergema %}</p>
+</section>
+
 {% endblock %}

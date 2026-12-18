@@ -1,0 +1,27 @@
+{% extends "baza.html" %}
+
+{% block title %}Locatii Magazin - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Sediile noastre</h1>
+    <p>Alege un sediu pentru a vedea adresa, datele de contact si evenimentele gazduite.</p>
+</section>
+
+{% if sedii %}
+    <div class="cards-grid">
+        {% for sediu in sedii %}
+            <article class="card">
+                <h2 class="card-title">{{ sediu.nume_sediu }}</h2>
+                <p class="card-desc">{{ sediu.adresa_completa }}</p>
+                <p class="card-meta">Telefon: {{ sediu.telefon_contact }}</p>
+                <div class="card-footer">
+                    <a href="{{ sediu.get_absolute_url }}" class="btn btn-primary">Detalii sediu</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="muted">Nu exista sedii inregistrate momentan.</p>
+{% endif %}
+{% endblock %}

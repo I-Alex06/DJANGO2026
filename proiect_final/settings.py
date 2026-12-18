@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     # "videostore",
     # "django.contrib.messages",
 ]
@@ -176,3 +177,6 @@ DATE_FIRMA={
     'email': 'alex.videostore@gmail.com',
     'program': 'L-V: 09:00-17:00'
 }
+
+AUTH_USER_MODEL = 'videostore.Utilizator'
+N_MAX_403 = 5

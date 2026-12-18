@@ -11,9 +11,12 @@ from django.contrib import messages
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 
-from .forms import ContactForm, InscriereEvenimentForm, JocVideoForm
-from .models import Categorie, EvenimentPromotional, JocVideo
+from .forms import ContactForm, InscriereEvenimentForm, JocVideoForm,CustomAuthenticationForm,EditareDateProfilForm,InregistrareForm
+from .models import Categorie, EvenimentPromotional, JocVideo, Profil, SediuMagazin
 LUNI = (
     "Ianuarie",
     "Februarie",
@@ -68,6 +71,33 @@ def trimite_email():
         recipient_list=['alex.videostore@gmail.com'],
         fail_silently=False,
     )
+def _salveaza_date_utilizator_in_sesiune(request, user):
+    """Memoreaza datele din Utilizator si (daca exista) Profil in request.session."""
+    request.session['date_utilizator'] = {
+        'id': user.id,
+        'username': user.username,
+        'first_name': user.first_name or '-',
+        'last_name': user.last_name or '-',
+        'email': user.email or '-',
+        'telefon': user.telefon or '-',
+        'tara': user.tara or '-',
+        'judet': user.judet or '-',
+        'nickname': user.nickname or '-',
+        'data_nasterii': user.data_nasterii.strftime('%d.%m.%Y') if user.data_nasterii else '-',
+    }
+
+    profil = Profil.objects.filter(utilizator=user).first()
+    if profil:
+        request.session['date_profil'] = {
+            'id_profil': profil.id_profil,
+            'nickname': profil.nickname,
+            'avatar_url': profil.avatar.url if profil.avatar else None,
+            'bio': profil.bio or '-',
+            'data_nasterii': profil.data_nasterii.strftime('%d.%m.%Y') if profil.data_nasterii else '-',
+            'newsletter_activ': 'Da' if profil.newsletter_activ else 'Nu',
+        }
+    else:
+        request.session['date_profil'] = None
 
 class Accesare:
 
@@ -397,11 +427,25 @@ def cos_virtual(request):
 
 def locatii(request):
     creeaza_accesare(request)
-    return render(request, "in_lucru.html", {"nume_pagina": "Locatii Magazin"})
+    sedii = SediuMagazin.objects.all()
+    return render(request, 'locatii.html', {'sedii': sedii})
 
-# def pdf(request):
-#     pass
+def detalii_sediu(request, id_sediu):
+    creeaza_accesare(request)
+    sediu = get_object_or_404(
+        SediuMagazin.objects.prefetch_related('evenimente'),
+        pk=id_sediu,
+    )
+    return render(request, 'detalii_sediu.html', {'sediu': sediu})
 
+
+def detalii_eveniment(request, id_eveniment):
+    creeaza_accesare(request)
+    eveniment = get_object_or_404(
+        EvenimentPromotional.objects.select_related('sediu').prefetch_related('jocuri'),
+        pk=id_eveniment,
+    )
+    return render(request, 'detalii_eveniment.html', {'eveniment': eveniment})
 from weasyprint import HTML
 
 def pdf(request):
@@ -449,3 +493,130 @@ def adauga_joc(request):
         form = JocVideoForm()
 
     return render(request, 'adauga_joc.html', {'form': form})
+
+
+def inregistrare_view(request):
+    if request.user.is_authenticated:
+        return redirect('profil')
+
+    if request.method == 'POST':
+        form = InregistrareForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                'Contul a fost creat cu succes! Te poti autentifica acum.',
+            )
+            return redirect('login')
+        else:
+            messages.error(
+                request,
+                'Inregistrarea a esuat. Verifica erorile afisate in formular.',
+            )
+    else:
+        form = InregistrareForm()
+
+    return render(request, 'inregistrare.html', {'form': form})
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('profil')
+
+    if request.method == 'POST':
+        form = CustomAuthenticationForm(request=request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+
+
+            if form.cleaned_data.get('ramane_logat'):
+                request.session.set_expiry(24 * 60 * 60)
+            else:
+                request.session.set_expiry(0)
+
+            _salveaza_date_utilizator_in_sesiune(request, user)
+
+            messages.success(request, f'Bine ai revenit, {user.username}!')
+            return redirect('profil')
+        else:
+            messages.error(request, 'Username sau parola incorecte.')
+    else:
+        form = CustomAuthenticationForm()
+
+    return render(request, 'login.html', {'form': form})
+
+
+@login_required(login_url='login')
+def logout_view(request):
+    logout(request)
+    messages.info(request, 'Te-ai deconectat cu succes.')
+    return redirect('index')
+
+
+@login_required(login_url='login')
+def profil_view(request):
+    if 'date_utilizator' not in request.session:
+        _salveaza_date_utilizator_in_sesiune(request, request.user)
+
+    context = {
+        'date_utilizator': request.session.get('date_utilizator'),
+        'date_profil': request.session.get('date_profil'),
+    }
+    return render(request, 'profil.html', context)
+
+
+@login_required(login_url='login')
+def editeaza_profil_view(request):
+    if request.method == 'POST':
+        form = EditareDateProfilForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            user = form.save()
+            # Actualizeaza datele memorate in sesiune imediat dupa salvare
+            _salveaza_date_utilizator_in_sesiune(request, user)
+            messages.success(request, 'Datele contului si ale profilului au fost actualizate.')
+            return redirect('profil')
+        else:
+            messages.error(request, 'Nu s-au putut salva modificarile. Verifica erorile din formular.')
+    else:
+        form = EditareDateProfilForm(instance=request.user)
+
+    return render(request, 'editeaza_profil.html', {'form': form})
+
+
+@login_required(login_url='login')
+def schimba_parola_view(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            user = form.save()
+            # Pastreaza utilizatorul autentificat dupa schimbarea parolei
+            update_session_auth_hash(request, user)
+            messages.success(request, 'Parola a fost schimbata cu succes.')
+            return redirect('profil')
+        else:
+            messages.error(request, 'Parola nu a putut fi schimbata. Verifica campurile de mai jos.')
+    else:
+        form = PasswordChangeForm(user=request.user)
+
+    return render(request, 'schimba_parola.html', {'form': form})
+
+def randare_eroare_403(request, titlu="", mesaj_personalizat=""):
+    nr_accesari_403 = request.session.get("nr_accesari_403", 0) + 1
+    request.session["nr_accesari_403"] = nr_accesari_403
+
+    context = {
+        "titlu": titlu,
+        "mesaj_personalizat": mesaj_personalizat,
+        "nr_accesari_403": nr_accesari_403,
+        "n_max_403": settings.N_MAX_403,
+    }
+    return render(request, "403.html", context, status=403)
+
+
+def interzis_view(request):
+    return randare_eroare_403(
+        request,
+        titlu="", 
+        mesaj_personalizat="Aceasta este o ruta de test la care accesul este interzis tuturor utilizatorilor.",
+    )

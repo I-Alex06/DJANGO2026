@@ -1,0 +1,59 @@
+{% extends "baza.html" %}
+
+{% block title %}Editeaza datele - VideoStore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Editeaza datele contului si profilul</h1>
+</section>
+
+<div class="form-card">
+    <form method="post" action="{% url 'editeaza_profil' %}" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h2>Date cont</h2>
+        {% for field in form %}
+            {% if field.name != "nickname" and field.name != "data_nasterii" and field.name != "avatar" and field.name != "bio" and field.name != "newsletter_activ" %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="field-error">
+                            {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <h2 style="margin-top: 28px;">Date Profil</h2>
+        {% for field in form %}
+            {% if field.name == "nickname" or field.name == "data_nasterii" or field.name == "avatar" or field.name == "bio" or field.name == "newsletter_activ" %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}
+                        <div class="field-error">
+                            {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Salveaza modificarile</button>
+            <a href="{% url 'profil' %}" class="btn btn-secondary">Inapoi la profil</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

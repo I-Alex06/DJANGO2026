@@ -1,0 +1,50 @@
+{% extends "baza.html" %}
+
+{% block title %}Autentificare - Videostore{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Autentificare</h1>
+    <p>Introdu datele contului tau pentru a accesa profilul.</p>
+</section>
+
+<div class="form-card">
+    <form method="post" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="field-error">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+                <div class="field-error">{{ form.password.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group" style="flex-direction: row; align-items: center; gap: 10px;">
+            {{ form.ramane_logat }}
+            <label for="{{ form.ramane_logat.id_for_label }}">{{ form.ramane_logat.label }}</label>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Login</button>
+            <a href="{% url 'inregistrare' %}" class="btn btn-secondary">Creeaza cont</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

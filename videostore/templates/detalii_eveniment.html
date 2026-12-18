@@ -1,0 +1,45 @@
+{% extends "baza.html" %}
+
+{% block title %}{{ eveniment.titlu }} - {{ firma.nume }}{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="{% url 'evenimente' %}">&larr; Inapoi la evenimente</a></p>
+
+<article class="detail-box">
+    <div class="card-top">
+        <span class="badge badge-event">{{ eveniment.get_tip_eveniment_display }}</span>
+        <span class="event-date">{{ eveniment.data_ora_inceput|date:"d.m.Y H:i" }}</span>
+    </div>
+
+    <h1>{{ eveniment.titlu }}</h1>
+    <p>{{ eveniment.descriere }}</p>
+
+    <div class="detail-section">
+        <h2>Locatie</h2>
+        {% if eveniment.sediu %}
+            <p>
+                <a href="{{ eveniment.sediu.get_absolute_url }}">{{ eveniment.sediu.nume_sediu }}</a>
+                — {{ eveniment.sediu.adresa_completa }}
+            </p>
+        {% else %}
+            <p>Eveniment desfasurat online.</p>
+        {% endif %}
+    </div>
+
+    <div class="detail-section">
+        <h2>Jocuri promovate la acest eveniment</h2>
+        {% if eveniment.jocuri.all %}
+            <ul class="info-list">
+                {% for joc in eveniment.jocuri.all %}
+                    <li>
+                        <a href="{{ joc.get_absolute_url }}">{{ joc.titlu }}</a>
+                        — {{ joc.pret|floatformat:2 }} RON
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Nu sunt asociate jocuri specifice acestui eveniment.</p>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}
